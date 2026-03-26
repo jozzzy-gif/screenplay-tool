@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ultimate Screenplay Tool</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #0f172a;
+            color: white;
+            padding: 20px;
+        }
+        textarea {
+            width: 100%;
+            height: 220px;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        button {
+            margin: 5px;
+            padding: 10px 15px;
+            background: #22c55e;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        input {
+            padding: 8px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+        .scene {
+            background: #020617;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 10px;
+        }
+        .title {
+            color: #38bdf8;
+            font-weight: bold;
+        }
+        .summary {
+            color: #facc15;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<h2>🎬 Ultimate Screenplay Organizer</h2>
+
+<textarea id="inputText" placeholder="Paste full script here..."></textarea><br>
+
+<button onclick="organize()">Organize</button>
+<button onclick="download()">Download</button>
+
+<br>
+<input type="text" id="search" placeholder="Search character..." oninput="searchChar()">
+
+<div id="output"></div>
+
+<script>
+let globalData = [];
+
+function organize() {
+    let text = document.getElementById("inputText").value;
+    let scenes = text.split(/\n(?=INT\.|EXT\.)/);
+    let output = document.getElementById("output");
+    output.innerHTML = "";
+    globalData = [];
+
+    scenes.forEach((scene, index) => {
+        let lines = scene.trim().split("\n");
+        let sceneObj = {
+            title: lines[0],
+            dialogues: []
+        };
+
+        let div = document.createElement("div");
+        div.className = "scene";
+
+        let title = document.createElement("div");
+        title.className = "title";
+        title.innerText = "🎬 Scene " + (index + 1) + ": " + lines[0];
+        div.appendChild(title);
+
+        let summaryText = "";
+
+        for (let i = 1; i < lines.length; i++) {
+            let line = lines[i].trim();
+
+            if (line === line.toUpperCase() && line !== "") {
+                let character = line;
+                let dialogue = "";
+
+                i++;
+                while (i < lines.length && lines[i].trim() !== "" && lines[i] !== lines[i].toUpperCase()) {
+                    dialogue += lines[i].trim() + " ";
+                    i++;
+                }
+
+                sceneObj.dialogues.push({character, dialogue});
+
+                summaryText += dialogue.split(" ").slice(0,5).join(" ") + "... ";
+
+                let p = document.createElement("p");
+                p.innerHTML = "<b>" + character + ":</b> " + dialogue;
+                div.appendChild(p);
+            }
+        }
+
+        let summary = document.createElement("div");
+        summary.className = "summary";
+        summary.innerText = "🧠 Summary: " + summaryText;
+        div.insertBefore(summary, div.children[1]);
+
+        globalData.push(sceneObj);
+        output.appendChild(div);
+    });
+}
+
+function searchChar() {
+    let keyword = document.getElementById("search").value.toUpperCase();
+    let scenes = document.getElementsByClassName("scene");
+
+    for (let i = 0; i < scenes.length; i++) {
+        let text = scenes[i].innerText;
+        scenes[i].style.display = text.includes(keyword) ? "block" : "none";
+    }
+}
+
+function download() {
+    let text = document.getElementById("output").innerText;
+    let blob = new Blob([text], {type: "text/plain"});
+    let a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "script.txt";
+    a.click();
+}
+</script>
+
+</body>
+</html>
